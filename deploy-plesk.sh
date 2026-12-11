@@ -3,13 +3,9 @@ set -euo pipefail
 
 echo "=== Seaesta Platform Plesk Build & Deploy ==="
 
-# 1. Install backend & frontend dependencies
+# 1. Install backend dependencies & run root build (uses prebuilt frontend/dist if present)
 npm --prefix backend install
-npm --prefix frontend install
-
-# 2. Generate Prisma Client & build React frontend
-npm --prefix backend run prisma:generate
-npm --prefix frontend run build
+npm run build
 
 # 3. Ensure uploads directory exists
 mkdir -p backend/uploads
