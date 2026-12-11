@@ -5,7 +5,11 @@ import { prisma } from './config/prisma.js';
 import { inventoryRepository } from './modules/inventory/repository.js';
 
 const server = app.listen(env.port, () => {
-  logger.info(`Seaesta Backend API running on http://localhost:${env.port}`);
+  const addressLabel =
+    typeof env.port === 'string' && env.port.startsWith('\\\\')
+      ? `named pipe ${env.port}`
+      : `http://localhost:${env.port}`;
+  logger.info(`Seaesta Backend API running on ${addressLabel}`);
 });
 
 // Background job: release expired inventory holds every 5 minutes
