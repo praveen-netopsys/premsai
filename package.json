@@ -14,7 +14,7 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "postinstall": "prisma generate",
     "build": "prisma generate",
-    "build:local": "prisma generate && npm --prefix frontend run build",
+    "frontend:build": "npm --prefix frontend run build",
     "start": "node app.js",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",

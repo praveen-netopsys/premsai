@@ -97,9 +97,14 @@ app.use('/api/*', (_req, res) => {
 // Serve built React frontend in production / Plesk single-app deployment
 const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
 if (fs.existsSync(path.join(frontendDistPath, 'index.html'))) {
+  app.use('/assets', express.static(path.join(frontendDistPath, 'assets')));
+  app.use('/images', express.static(path.join(frontendDistPath, 'images')));
   app.use(express.static(frontendDistPath));
-  app.get('*', (_req, res) => {
-    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  app.get('*', (req, res) => {
+    if (req.path.startsWith('/assets/') || req.path.startsWith('/images/')) {
+      return res.status(404).json({ success: false, message: 'Asset not found' });
+    }
+    return res.sendFile(path.join(frontendDistPath, 'index.html'));
   });
 } else {
   app.use((_req, res) => {
