@@ -55,13 +55,9 @@ npm start
 - **Application Startup File**: `server.js`
 
 ### 2. Build in Plesk
-From Plesk **Node.js → Run script**, run:
-```text
-plesk:build
-```
-Or via SSH / PowerShell in the application root:
-- **Linux Plesk**: `bash deploy-plesk.sh`
-- **Windows Plesk**: `.\deploy-plesk.ps1`
+On **Windows Plesk** (`C:\Inetpub\vhosts\...`), IIS restricts read permissions on parent folders above your site root, which blocks `esbuild` / `vite build` from traversing `../../../../..`.
+- **Recommended for Windows Plesk**: Run `npm --prefix frontend run build` locally and upload the generated `frontend/dist/` folder along with your code, then run `plesk:backend` (or `plesk:build`, which automatically skips rebuilding `frontend/dist` if it already exists) in Plesk.
+- **Linux Plesk**: From Plesk **Node.js → Run script**, run `plesk:build` (or `bash deploy-plesk.sh`).
 
 ### 3. Environment Variables
 Set your production values in `backend/.env` (or in Plesk **Custom environment variables**):
