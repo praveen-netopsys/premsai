@@ -1,0 +1,70 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        navy: {
+          DEFAULT: '#15364A',
+          50: '#EEF4F7',
+          100: '#D5E4EC',
+          200: '#ABC9D9',
+          300: '#7DAAC2',
+          400: '#4E8AA9',
+          500: '#2A6786',
+          600: '#1D4D68',
+          700: '#15364A',
+          800: '#0F2736',
+          900: '#091822',
+        },
+        teal: {
+          DEFAULT: '#187C78',
+          50: '#EAF6F5',
+          100: '#CBEAE8',
+          200: '#98D5D1',
+          300: '#62BEB9',
+          400: '#35A39D',
+          500: '#187C78',
+          600: '#136461',
+          700: '#0F4D4B',
+          800: '#0B3736',
+          900: '#072322',
+        },
+        sand: {
+          DEFAULT: '#F5F1E9',
+          50: '#FDFCFA',
+          100: '#FAF8F3',
+          200: '#F5F1E9',
+          300: '#EBE3D3',
+          400: '#DFD2BA',
+          500: '#CFC0A1',
+        },
+        gold: {
+          DEFAULT: '#C5A46D',
+          50: '#FAF6EE',
+          100: '#F3E9D6',
+          200: '#E6D2AD',
+          300: '#D7B987',
+          400: '#C5A46D',
+          500: '#AC884E',
+          600: '#8A6B3B',
+        },
+        ink: {
+          DEFAULT: '#26343B',
+          light: '#52656E',
+          muted: '#7B8D96',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+      },
+      boxShadow: {
+        soft: '0 4px 20px -2px rgba(21, 54, 74, 0.06)',
+        card: '0 10px 30px -5px rgba(21, 54, 74, 0.08)',
+        elevated: '0 20px 45px -10px rgba(21, 54, 74, 0.14)',
+      },
+    },
+  },
+  plugins: [],
+};

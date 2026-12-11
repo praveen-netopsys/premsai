@@ -1,0 +1,90 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { env } from './config/env.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { authenticate } from './middleware/auth.js';
+import { upload } from './middleware/upload.js';
+import { sendSuccess } from './utils/apiResponse.js';
+
+import authRoutes from './modules/auth/routes.js';
+import destinationRoutes from './modules/destinations/routes.js';
+import propertyRoutes from './modules/properties/routes.js';
+import inventoryRoutes from './modules/inventory/routes.js';
+import packageRoutes from './modules/packages/routes.js';
+import transportRoutes from './modules/transport/routes.js';
+import experienceRoutes from './modules/experiences/routes.js';
+import bookingRoutes from './modules/bookings/routes.js';
+import paymentRoutes from './modules/payments/routes.js';
+import partnerRoutes from './modules/partners/routes.js';
+import customerRoutes from './modules/customers/routes.js';
+import operationsRoutes from './modules/operations/routes.js';
+import cmsRoutes from './modules/cms/routes.js';
+import servicesRoutes from './modules/services/routes.js';
+import devotionalRoutes from './modules/devotional/routes.js';
+import eventsRoutes from './modules/events/routes.js';
+import enquiriesRoutes from './modules/enquiries/routes.js';
+
+const app = express();
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: env.frontendUrl, credentials: true }));
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan(env.nodeEnv === 'development' ? 'dev' : 'combined'));
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 500,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use('/api/v1', apiLimiter);
+
+app.use('/uploads', express.static(path.resolve('uploads')));
+
+app.get('/api/v1/health', (_req, res) => {
+  return sendSuccess(res, 'Seaesta API is healthy', {
+    service: 'seaesta-backend',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.post('/api/v1/uploads', authenticate, upload.single('file'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'No file uploaded' });
+  }
+  return sendSuccess(res, 'File uploaded successfully', {
+    filename: req.file.filename,
+    url: `/uploads/${req.file.filename}`,
+  }, 201);
+});
+
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/destinations', destinationRoutes);
+app.use('/api/v1/properties', propertyRoutes);
+app.use('/api/v1/inventory', inventoryRoutes);
+app.use('/api/v1/packages', packageRoutes);
+app.use('/api/v1/transport', transportRoutes);
+app.use('/api/v1/experiences', experienceRoutes);
+app.use('/api/v1/bookings', bookingRoutes);
+app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/partners', partnerRoutes);
+app.use('/api/v1/customers', customerRoutes);
+app.use('/api/v1/operations', operationsRoutes);
+app.use('/api/v1/cms', cmsRoutes);
+app.use('/api/v1/services', servicesRoutes);
+app.use('/api/v1/devotional', devotionalRoutes);
+app.use('/api/v1/events', eventsRoutes);
+app.use('/api/v1/enquiries', enquiriesRoutes);
+
+app.use((_req, res) => {
+  res.status(404).json({ success: false, message: 'API route not found' });
+});
+
+app.use(errorHandler);
+
+export default app;
