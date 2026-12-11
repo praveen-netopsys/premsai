@@ -53,7 +53,7 @@ const apiLimiter = rateLimit({
 });
 app.use('/api/v1', apiLimiter);
 
-app.use('/uploads', express.static(path.resolve('uploads')));
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
 app.get('/api/v1/health', (_req, res) => {
   return sendSuccess(res, 'Seaesta API is healthy', {
