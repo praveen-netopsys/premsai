@@ -44,3 +44,30 @@ npm run build
 npm start
 ```
 
+
+## Plesk Deployment Guide
+
+### 1. Plesk Node.js Settings
+- **Node.js Version**: 20.x or 22.x
+- **Application Mode**: `production`
+- **Application Root**: `/httpdocs` (or the folder containing `seaesta-platform/`)
+- **Document Root**: `/httpdocs/frontend/dist`
+- **Application Startup File**: `server.js`
+
+### 2. Build in Plesk
+From Plesk **Node.js → Run script**, run:
+```text
+plesk:build
+```
+Or via SSH / PowerShell in the application root:
+- **Linux Plesk**: `bash deploy-plesk.sh`
+- **Windows Plesk**: `.\deploy-plesk.ps1`
+
+### 3. Environment Variables
+Set your production values in `backend/.env` (or in Plesk **Custom environment variables**):
+- `NODE_ENV=production`
+- `DATABASE_URL` (PostgreSQL URL; append `?pgbouncer=true` if using port `6432`)
+- `FRONTEND_URL` (your live HTTPS domain, e.g. `https://seaestastays.com`)
+- `JWT_SECRET` and `JWT_REFRESH_SECRET`
+
+Then click **Restart App** in Plesk. `server.js` serves both `/api/v1/*` and the built React SPA from `frontend/dist`.

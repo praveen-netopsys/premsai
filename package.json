@@ -1,16 +1,21 @@
 {
   "name": "seaesta-platform",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "SEAESTA Stays and Holidays LLP - Travel, Stays & Holiday Booking Platform",
+  "main": "server.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "build": "npm --prefix frontend run build",
-    "start": "npm --prefix backend start",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix backend run prisma:generate && npm --prefix frontend run build",
+    "plesk:build": "npm --prefix backend install && npm --prefix backend run prisma:generate && npm --prefix frontend install && npm --prefix frontend run build",
+    "start": "node server.js",
     "prisma:generate": "npm --prefix backend run prisma:generate",
     "prisma:migrate": "npm --prefix backend run prisma:migrate",
+    "prisma:push": "npm --prefix backend run prisma:push",
     "prisma:seed": "npm --prefix backend run prisma:seed"
   },
   "devDependencies": {

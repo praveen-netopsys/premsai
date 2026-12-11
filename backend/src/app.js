@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { authenticate } from './middleware/auth.js';
@@ -28,9 +30,16 @@ import devotionalRoutes from './modules/devotional/routes.js';
 import eventsRoutes from './modules/events/routes.js';
 import enquiriesRoutes from './modules/enquiries/routes.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
+  })
+);
 app.use(cors({ origin: env.frontendUrl, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -81,9 +90,22 @@ app.use('/api/v1/devotional', devotionalRoutes);
 app.use('/api/v1/events', eventsRoutes);
 app.use('/api/v1/enquiries', enquiriesRoutes);
 
-app.use((_req, res) => {
+app.use('/api/*', (_req, res) => {
   res.status(404).json({ success: false, message: 'API route not found' });
 });
+
+// Serve built React frontend in production / Plesk single-app deployment
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(path.join(frontendDistPath, 'index.html'))) {
+  app.use(express.static(frontendDistPath));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+} else {
+  app.use((_req, res) => {
+    res.status(404).json({ success: false, message: 'Route not found' });
+  });
+}
 
 app.use(errorHandler);
 
